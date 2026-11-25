@@ -8,7 +8,7 @@ Nesne Tabanlı Programlama (YMH 219) dersi ek uygulama ödevidir.
 | | |
 |---|---|
 | **Öğrenci** | Abdulkadir Demir |
-| **Öğrenci numarası** | `__________` |
+| **Öğrenci numarası** | 240541007 |
 | **Ders** | Nesne Tabanlı Programlama (YMH 219) |
 
 ## Ekran Görüntüleri
