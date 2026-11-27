@@ -22,6 +22,21 @@ DateTime SahteSaat() { simdi = simdi.AddSeconds(1); return simdi; }
 
 Console.WriteLine("KeyEventLogger testleri");
 
+Test("Kaydedilmemiş olay sayısı eklemeyle artar, kaydetme/temizlemeyle sıfırlanır", () =>
+{
+    var o = new KayitOturumu();
+    Dogrula(!o.KaydedilmemisDegisiklikVar, "Başta kaydedilmemiş olay olmamalı");
+    o.Baslat();
+    o.Ekle(OlayTuru.KeyDown, "A");
+    o.Ekle(OlayTuru.KeyUp, "A");
+    Dogrula(o.KaydedilmemisOlaySayisi == 2 && o.KaydedilmemisDegisiklikVar, "2 kaydedilmemiş olay olmalı");
+    o.KaydedildiOlarakIsaretle();
+    Dogrula(!o.KaydedilmemisDegisiklikVar && o.Kayitlar.Count == 2, "Kaydetme sonrası sayaç sıfır, kayıtlar duruyor olmalı");
+    o.Ekle(OlayTuru.KeyDown, "B");
+    o.Temizle();
+    Dogrula(o.KaydedilmemisOlaySayisi == 0, "Temizleme sayaç sıfırlamalı");
+});
+
 Test("Basılı tutulan tuşun ikinci KeyDown'ı tekrar sayılır, KeyUp sonrası sıfırlanır", () =>
 {
     var t = new TekrarAlgilayici();

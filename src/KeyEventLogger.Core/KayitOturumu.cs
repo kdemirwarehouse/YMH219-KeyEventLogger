@@ -31,6 +31,15 @@ public class KayitOturumu
     public IReadOnlyList<KeyLogEntry> Kayitlar => _kayitlar;
     public bool SinirDoldu => _kayitlar.Count >= Sinir;
 
+    /// <summary>Son başarılı kaydetmeden (veya temizlemeden) bu yana eklenen olay sayısı.</summary>
+    public int KaydedilmemisOlaySayisi { get; private set; }
+
+    /// <summary>Kapatırken kullanıcıya sorulması gereken, dosyaya yazılmamış olay var mı?</summary>
+    public bool KaydedilmemisDegisiklikVar => KaydedilmemisOlaySayisi > 0;
+
+    /// <summary>Kayıtlar dosyaya başarıyla yazıldıktan sonra çağrılır.</summary>
+    public void KaydedildiOlarakIsaretle() => KaydedilmemisOlaySayisi = 0;
+
     public void Baslat()
     {
         if (KayitAcik)
@@ -53,7 +62,11 @@ public class KayitOturumu
     }
 
     /// <summary>Ekrandaki/bellekteki kayıtları siler. Kayıt durumu değişmez.</summary>
-    public void Temizle() => _kayitlar.Clear();
+    public void Temizle()
+    {
+        _kayitlar.Clear();
+        KaydedilmemisOlaySayisi = 0;
+    }
 
     /// <summary>
     /// Kayıt açıksa olayı listeye ekler ve true döner. Kapalıysa olay yok sayılır.
@@ -66,6 +79,7 @@ public class KayitOturumu
 
         var kayit = new KeyLogEntry(_saat(), tur, string.IsNullOrEmpty(tus) ? "(bilinmiyor)" : tus, ayrinti ?? "", tekrar);
         _kayitlar.Add(kayit);
+        KaydedilmemisOlaySayisi++;
         KayitEklendi?.Invoke(this, kayit);
 
         if (SinirDoldu)

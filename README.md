@@ -51,7 +51,7 @@ cd YMH219-KeyEventLogger
 dotnet run --project src/KeyEventLogger
 ```
 
-**Testler:** `dotnet run --project tests/KeyEventLogger.Tests` (12 test)
+**Testler:** `dotnet run --project tests/KeyEventLogger.Tests` (13 test)
 
 ## Temel Özellikler
 
@@ -73,6 +73,9 @@ dotnet run --project src/KeyEventLogger
 9. **Basılı tutma tekrarlarının algılanması:** KeyUp gelmeden aynı tuşa ikinci KeyDown gelirse olay `[tekrar]`
    etiketiyle (turuncu) listelenir. İstatistikteki tuş basımı ve en sık tuşlar yalnızca fiziksel basımları sayar.
    **"Basılı tutma tekrarlarını yok say"** seçeneği açıkken tekrar KeyDown/KeyPress olayları hiç kaydedilmez.
+10. **Kapatırken kaydetme onayı:** dosyaya yazılmamış olay varken pencere kapatılırsa *Evet* (kaydet ve kapat),
+    *Hayır* (kaydetmeden kapat), *İptal* (açık kal) seçenekleri sunulur. İstatistik panelinde kaydedilmemiş
+    olay sayısı görünür. Güvenlik ilkesi korunur: kayıt diske yine yalnızca kullanıcı onayıyla yazılır.
 
 ## Proje Yapısı
 
@@ -83,7 +86,8 @@ YMH219-KeyEventLogger/
 │   ├── KeyEventLogger.Core/        Arayüzden bağımsız mantık
 │   │   ├── KeyLogEntry.cs          Olay kaydı (record) + OlayTuru enum
 │   │   ├── KayitOturumu.cs         Başlat/Durdur/Temizle, sınır, istatistik, filtre
-│   │   └── KayitDosyasi.cs         .txt dosyasına yazma (StreamWriter)
+│   │   ├── KayitDosyasi.cs         .txt dosyasına yazma (StreamWriter)
+│   │   └── TekrarAlgilayici.cs     Basılı tutma (auto-repeat) olaylarını ayırt etme
 │   └── KeyEventLogger/             Windows Forms
 │       ├── MainForm.cs             Klavye olayları, butonlar, gösterge
 │       └── MainForm.Designer.cs
@@ -96,4 +100,3 @@ Ayrıntılı açıklama: [KOD-REHBERI.md](KOD-REHBERI.md)
 ## Bilinen Sınırlamalar / Geliştirme Notları
 
 - `KeyPress` yalnızca karakter üreten tuşlarda oluşur; Shift, Ctrl, F1 gibi tuşlar için yalnızca KeyDown/KeyUp gelir.
-- Kayıtlar yalnızca bellekte tutulur; uygulama kapatılınca kaydedilmemiş olaylar kaybolur.

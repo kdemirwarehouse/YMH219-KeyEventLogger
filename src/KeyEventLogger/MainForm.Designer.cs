@@ -366,6 +366,7 @@ namespace KeyEventLogger
             StartPosition = FormStartPosition.CenterScreen;
             Text = "Key Event Logger (Eğitsel)";
             Deactivate += MainForm_Deactivate;
+            FormClosing += MainForm_FormClosing;
             KeyDown += MainForm_KeyDown;
             KeyPress += MainForm_KeyPress;
             KeyUp += MainForm_KeyUp;

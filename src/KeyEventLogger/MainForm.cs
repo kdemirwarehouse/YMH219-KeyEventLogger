@@ -146,7 +146,7 @@ public partial class MainForm : Form
     private void IstatistikleriGuncelle()
     {
         lblToplamTus.Text = $"Tuş basımı: {_oturum.ToplamTusBasimi}  (tekrar: {_oturum.TekrarSayisi})";
-        lblOlaySayisi.Text = $"Kayıtlı olay: {_oturum.Kayitlar.Count} / {_oturum.Sinir}";
+        lblOlaySayisi.Text = $"Olay: {_oturum.Kayitlar.Count} / {_oturum.Sinir}  (kaydedilmemiş: {_oturum.KaydedilmemisOlaySayisi})";
 
         lstEnSik.BeginUpdate();
         lstEnSik.Items.Clear();
@@ -200,7 +200,15 @@ public partial class MainForm : Form
                 MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
+        KayitlariKaydet();
+    }
 
+    /// <summary>
+    /// Kaydetme penceresini açar ve kayıtları yazar. Kayıt başarılıysa true döner
+    /// (kapatma onayında "Evet" seçildiğinde de kullanılır).
+    /// </summary>
+    private bool KayitlariKaydet()
+    {
         // Dosya penceresi açılırken yazılan tuşlar karışmasın diye kayıt durdurulur.
         _oturum.Durdur();
 
@@ -218,19 +226,46 @@ public partial class MainForm : Form
         if (dialog.ShowDialog(this) != DialogResult.OK)
         {
             DurumYaz("Kaydetme iptal edildi. Kayıt durdurulmuş durumda.");
-            return;
+            return false;
         }
 
         try
         {
             KayitDosyasi.Kaydet(kaydedilecek, dialog.FileName);
+            if (!_filtreAktif)
+                _oturum.KaydedildiOlarakIsaretle();   // Filtreli kayıtta bazı olaylar hâlâ yazılmamış olabilir
             DurumYaz($"{kaydedilecek.Count} olay kaydedildi: {dialog.FileName}");
+            IstatistikleriGuncelle();
+            return true;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             MessageBox.Show(this, $"Dosya yazılamadı:\n{ex.Message}\n\nKayıtlar bellekte korunuyor.",
                 "Kaydetme hatası", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            return false;
         }
+    }
+
+    // ------------------------------------------------------------ Kapatma
+
+    /// <summary>
+    /// Kaydedilmemiş olay varken pencere kapatılırsa kullanıcıya sorulur:
+    /// Evet → kaydet ve kapat, Hayır → kaydetmeden kapat, İptal → açık kal.
+    /// Kayıtlar yine de diske kendiliğinden yazılmaz; karar her zaman kullanıcınındır.
+    /// </summary>
+    private void MainForm_FormClosing(object? sender, FormClosingEventArgs e)
+    {
+        if (!_oturum.KaydedilmemisDegisiklikVar || e.CloseReason == CloseReason.WindowsShutDown)
+            return;
+
+        _oturum.Durdur();
+        var cevap = MessageBox.Show(this,
+            $"{_oturum.KaydedilmemisOlaySayisi} olay henüz dosyaya kaydedilmedi.\n\n" +
+            "Kapatmadan önce kaydetmek ister misiniz?",
+            "Kaydedilmemiş olaylar", MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question);
+
+        if (cevap == DialogResult.Cancel || (cevap == DialogResult.Yes && !KayitlariKaydet()))
+            e.Cancel = true;
     }
 
     private void BtnFiltrele_Click(object? sender, EventArgs e)
