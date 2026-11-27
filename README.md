@@ -51,7 +51,7 @@ cd YMH219-KeyEventLogger
 dotnet run --project src/KeyEventLogger
 ```
 
-**Testler:** `dotnet run --project tests/KeyEventLogger.Tests` (10 test)
+**Testler:** `dotnet run --project tests/KeyEventLogger.Tests` (12 test)
 
 ## Temel Özellikler
 
@@ -70,6 +70,9 @@ dotnet run --project src/KeyEventLogger
 8. **Gezinme tuşları her durumda yakalanır:** kayıt açıkken ok tuşları ve Tab, tüm kontrollerin `PreviewKeyDown`
    olayında `IsInputKey = true` yapılarak "girdi tuşu" sayılır; odak bir butonda olsa bile KeyDown/KeyUp oluşur.
    Kayıt kapalıyken normal Tab/ok ile gezinme çalışır.
+9. **Basılı tutma tekrarlarının algılanması:** KeyUp gelmeden aynı tuşa ikinci KeyDown gelirse olay `[tekrar]`
+   etiketiyle (turuncu) listelenir. İstatistikteki tuş basımı ve en sık tuşlar yalnızca fiziksel basımları sayar.
+   **"Basılı tutma tekrarlarını yok say"** seçeneği açıkken tekrar KeyDown/KeyPress olayları hiç kaydedilmez.
 
 ## Proje Yapısı
 
@@ -93,5 +96,4 @@ Ayrıntılı açıklama: [KOD-REHBERI.md](KOD-REHBERI.md)
 ## Bilinen Sınırlamalar / Geliştirme Notları
 
 - `KeyPress` yalnızca karakter üreten tuşlarda oluşur; Shift, Ctrl, F1 gibi tuşlar için yalnızca KeyDown/KeyUp gelir.
-- Tuşa basılı tutulduğunda Windows tekrar eden KeyDown/KeyPress olayları üretir; bunlar ayrı olay olarak listelenir.
 - Kayıtlar yalnızca bellekte tutulur; uygulama kapatılınca kaydedilmemiş olaylar kaybolur.

@@ -10,6 +10,7 @@ namespace KeyEventLogger;
 public partial class MainForm : Form
 {
     private readonly KayitOturumu _oturum = new();
+    private readonly TekrarAlgilayici _tekrar = new();
     private bool _filtreAktif;
 
     public MainForm()
@@ -30,18 +31,23 @@ public partial class MainForm : Form
 
     private void MainForm_KeyDown(object? sender, KeyEventArgs e)
     {
-        if (!chkKeyDown.Checked || ParolaAlanindaMi())
+        // Tekrar takibi, olay türü kapalı olsa bile yapılır ki sonraki KeyPress doğru etiketlensin
+        bool tekrar = _tekrar.TusBasildi(e.KeyCode.ToString());
+
+        if (!chkKeyDown.Checked || ParolaAlanindaMi() || (tekrar && chkTekrarYoksay.Checked))
             return;
 
         string ayrinti = $"KeyCode={(int)e.KeyCode}";
         if (e.Modifiers != Keys.None)
             ayrinti = $"Değiştirici: {DegistiriciMetni(e.Modifiers)}  {ayrinti}";
 
-        _oturum.Ekle(OlayTuru.KeyDown, e.KeyCode.ToString(), ayrinti);
+        _oturum.Ekle(OlayTuru.KeyDown, e.KeyCode.ToString(), ayrinti, tekrar);
     }
 
     private void MainForm_KeyUp(object? sender, KeyEventArgs e)
     {
+        _tekrar.TusBirakildi(e.KeyCode.ToString());
+
         if (!chkKeyUp.Checked || ParolaAlanindaMi())
             return;
         _oturum.Ekle(OlayTuru.KeyUp, e.KeyCode.ToString(), $"KeyCode={(int)e.KeyCode}");
@@ -49,9 +55,10 @@ public partial class MainForm : Form
 
     private void MainForm_KeyPress(object? sender, KeyPressEventArgs e)
     {
-        if (!chkKeyPress.Checked || ParolaAlanindaMi())
+        bool tekrar = _tekrar.SonBasimTekrar;
+        if (!chkKeyPress.Checked || ParolaAlanindaMi() || (tekrar && chkTekrarYoksay.Checked))
             return;
-        _oturum.Ekle(OlayTuru.KeyPress, KeyLogEntry.KarakterAdi(e.KeyChar), $"Karakter kodu=U+{(int)e.KeyChar:X4}");
+        _oturum.Ekle(OlayTuru.KeyPress, KeyLogEntry.KarakterAdi(e.KeyChar), $"Karakter kodu=U+{(int)e.KeyChar:X4}", tekrar);
     }
 
     /// <summary>
@@ -116,8 +123,8 @@ public partial class MainForm : Form
         var oge = new ListViewItem(k.Zaman.ToString("dd.MM.yyyy HH:mm:ss.fff"));
         oge.SubItems.Add(k.Tur.ToString());
         oge.SubItems.Add(k.Tus);
-        oge.SubItems.Add(k.Ayrinti);
-        oge.ForeColor = k.Tur switch
+        oge.SubItems.Add(k.GorunenAyrinti);
+        oge.ForeColor = k.Tekrar ? Color.FromArgb(170, 120, 40) : k.Tur switch
         {
             OlayTuru.KeyDown => Color.FromArgb(0, 90, 170),
             OlayTuru.KeyUp => Color.FromArgb(110, 110, 110),
@@ -138,7 +145,7 @@ public partial class MainForm : Form
 
     private void IstatistikleriGuncelle()
     {
-        lblToplamTus.Text = $"Toplam tuş basımı (KeyDown): {_oturum.ToplamTusBasimi}";
+        lblToplamTus.Text = $"Tuş basımı: {_oturum.ToplamTusBasimi}  (tekrar: {_oturum.TekrarSayisi})";
         lblOlaySayisi.Text = $"Kayıtlı olay: {_oturum.Kayitlar.Count} / {_oturum.Sinir}";
 
         lstEnSik.BeginUpdate();
@@ -271,6 +278,7 @@ public partial class MainForm : Form
     /// <summary>Pencere odağı kaybedince kayıt durur; geri gelince kullanıcı açıkça Başlat'a basmalıdır.</summary>
     private void MainForm_Deactivate(object? sender, EventArgs e)
     {
+        _tekrar.Sifirla();
         if (_oturum.KayitAcik)
         {
             _oturum.Durdur();
