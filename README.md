@@ -11,6 +11,12 @@ Nesne Tabanlı Programlama (YMH 219) dersi ek uygulama ödevidir.
 | **Öğrenci numarası** | 240541007 |
 | **Ders** | Nesne Tabanlı Programlama (YMH 219) |
 
+### ▶ Tarayıcıda dene: **https://kdemirwarehouse.github.io/YMH219-KeyEventLogger/**
+
+Aynı mantığın tarayıcı sürümü (`web/index.html`): `keydown` / `keypress` / `keyup` olaylarını yalnızca **o sayfa
+odaktayken** listeler; tekrar algılama (`event.repeat`), istatistik, zaman filtresi ve `.txt` indirme içerir.
+Hiçbir veri sunucuya gönderilmez. GitHub Actions ile GitHub Pages'e yayınlanır.
+
 ## Ekran Görüntüleri
 
 | Kayıt açık — olaylar canlı listeleniyor | Kayıt durduruldu — zaman filtresi aktif |
@@ -106,6 +112,8 @@ YMH219-KeyEventLogger/
 │       ├── MainForm.cs             Klavye olayları, butonlar, gösterge
 │       └── MainForm.Designer.cs
 ├── tests/KeyEventLogger.Tests/     Konsol test çalıştırıcısı
+├── web/index.html                 Tarayıcı sürümü (GitHub Pages)
+├── .github/workflows/pages.yml    web/ klasörünü GitHub Pages'e deploy eden iş akışı
 └── docs/screenshots/
 ```
 
