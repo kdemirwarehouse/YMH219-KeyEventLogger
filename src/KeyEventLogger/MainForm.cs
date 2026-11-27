@@ -11,6 +11,23 @@ public partial class MainForm : Form
 {
     private readonly KayitOturumu _oturum = new();
     private readonly TekrarAlgilayici _tekrar = new();
+    private string? _sonKeyDownTusu;   // KeyPress'i hangi KeyDown'ın ürettiğini göstermek için
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern uint MapVirtualKey(uint uCode, uint uMapType);
+    private const uint MAPVK_VK_TO_CHAR = 2;
+
+    /// <summary>
+    /// Tuş tek başına bir karakter üretir mi? Üretmiyorsa (Shift, Ctrl, F1, oklar ...) Windows bu tuş için
+    /// WM_CHAR göndermez, dolayısıyla KeyPress olayı da oluşmaz. Ctrl ile birlikte basılan harfler ise
+    /// kontrol karakteri (Ctrl+A → U+0001) ürettiği için KeyPress oluşturur.
+    /// </summary>
+    private static bool KarakterUretirMi(Keys tus, Keys degistirici)
+    {
+        if (degistirici.HasFlag(Keys.Alt)) return false;
+        if (tus is Keys.Enter or Keys.Back or Keys.Tab or Keys.Escape or Keys.Space) return true;
+        return MapVirtualKey((uint)tus, MAPVK_VK_TO_CHAR) != 0;
+    }
     private bool _filtreAktif;
 
     public MainForm()
@@ -40,7 +57,10 @@ public partial class MainForm : Form
         string ayrinti = $"KeyCode={(int)e.KeyCode}";
         if (e.Modifiers != Keys.None)
             ayrinti = $"Değiştirici: {DegistiriciMetni(e.Modifiers)}  {ayrinti}";
+        if (!KarakterUretirMi(e.KeyCode, e.Modifiers))
+            ayrinti += "  · karakter üretmez → KeyPress olmaz";
 
+        _sonKeyDownTusu = e.KeyCode.ToString();
         _oturum.Ekle(OlayTuru.KeyDown, e.KeyCode.ToString(), ayrinti, tekrar);
     }
 
@@ -58,7 +78,8 @@ public partial class MainForm : Form
         bool tekrar = _tekrar.SonBasimTekrar;
         if (!chkKeyPress.Checked || ParolaAlanindaMi() || (tekrar && chkTekrarYoksay.Checked))
             return;
-        _oturum.Ekle(OlayTuru.KeyPress, KeyLogEntry.KarakterAdi(e.KeyChar), $"Karakter kodu=U+{(int)e.KeyChar:X4}", tekrar);
+        string kaynak = _sonKeyDownTusu is null ? "" : $"  ← KeyDown: {_sonKeyDownTusu}";
+        _oturum.Ekle(OlayTuru.KeyPress, KeyLogEntry.KarakterAdi(e.KeyChar), $"Karakter kodu=U+{(int)e.KeyChar:X4}{kaynak}", tekrar);
     }
 
     /// <summary>

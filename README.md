@@ -76,6 +76,20 @@ dotnet run --project src/KeyEventLogger
 10. **Kapatırken kaydetme onayı:** dosyaya yazılmamış olay varken pencere kapatılırsa *Evet* (kaydet ve kapat),
     *Hayır* (kaydetmeden kapat), *İptal* (açık kal) seçenekleri sunulur. İstatistik panelinde kaydedilmemiş
     olay sayısı görünür. Güvenlik ilkesi korunur: kayıt diske yine yalnızca kullanıcı onayıyla yazılır.
+11. **KeyDown ↔ KeyPress ilişkisi gösterilir:** karakter üretmeyen tuşların (Shift, Ctrl, F1, oklar…) KeyDown
+    satırında *"karakter üretmez → KeyPress olmaz"* notu yer alır (Win32 `MapVirtualKey` ile belirlenir);
+    her KeyPress satırında da onu üreten KeyDown tuşu (`← KeyDown: A`) yazılır.
+
+### Windows klavye olay modeli (özet)
+
+| Olay | Ne zaman oluşur? | Bilgi |
+|---|---|---|
+| `KeyDown` | Her fiziksel tuş basımında (basılı tutulursa tekrar eder) | `KeyCode`, `Modifiers` |
+| `KeyPress` | Yalnızca tuş bir **karakter** ürettiğinde (`WM_CHAR`) | `KeyChar` |
+| `KeyUp` | Tuş bırakıldığında | `KeyCode` |
+
+Bu yüzden Shift, Ctrl, F1 gibi tuşlarda KeyPress görülmemesi bir eksiklik değil, Windows'un olay modelidir;
+uygulama bunu her satırda açıkça gösterir.
 
 ## Proje Yapısı
 
@@ -99,4 +113,3 @@ Ayrıntılı açıklama: [KOD-REHBERI.md](KOD-REHBERI.md)
 
 ## Bilinen Sınırlamalar / Geliştirme Notları
 
-- `KeyPress` yalnızca karakter üreten tuşlarda oluşur; Shift, Ctrl, F1 gibi tuşlar için yalnızca KeyDown/KeyUp gelir.
