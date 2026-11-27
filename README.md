@@ -67,6 +67,9 @@ dotnet run --project src/KeyEventLogger
    - **İstatistik:** toplam tuş basımı (KeyDown sayısı), kayıtlı olay sayısı ve en sık kullanılan 5 tuş
    - **Tarih/saat aralığına göre filtreleme**; filtre aktifken kaydetme yalnızca filtrelenmiş olayları yazar
 7. Bellek koruması: 5000 olayda kayıt otomatik durur.
+8. **Gezinme tuşları her durumda yakalanır:** kayıt açıkken ok tuşları ve Tab, tüm kontrollerin `PreviewKeyDown`
+   olayında `IsInputKey = true` yapılarak "girdi tuşu" sayılır; odak bir butonda olsa bile KeyDown/KeyUp oluşur.
+   Kayıt kapalıyken normal Tab/ok ile gezinme çalışır.
 
 ## Proje Yapısı
 
@@ -89,8 +92,6 @@ Ayrıntılı açıklama: [KOD-REHBERI.md](KOD-REHBERI.md)
 
 ## Bilinen Sınırlamalar / Geliştirme Notları
 
-- Ok tuşları, Tab gibi gezinme tuşları odaktaki butona gidebilir ve Windows tarafından işlendiği için
-  her durumda `KeyDown` olayı üretmeyebilir (en iyi sonuç deneme alanı odaktayken alınır).
 - `KeyPress` yalnızca karakter üreten tuşlarda oluşur; Shift, Ctrl, F1 gibi tuşlar için yalnızca KeyDown/KeyUp gelir.
 - Tuşa basılı tutulduğunda Windows tekrar eden KeyDown/KeyPress olayları üretir; bunlar ayrı olay olarak listelenir.
 - Kayıtlar yalnızca bellekte tutulur; uygulama kapatılınca kaydedilmemiş olaylar kaybolur.

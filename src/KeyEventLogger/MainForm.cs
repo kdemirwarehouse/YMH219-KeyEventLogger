@@ -18,6 +18,8 @@ public partial class MainForm : Form
         _oturum.DurumDegisti += (_, _) => DurumGostergesiniGuncelle();
         _oturum.KayitEklendi += Oturum_KayitEklendi;
 
+        GezinmeTuslariniYakala(this);
+
         dtpBaslangic.Value = DateTime.Now.AddMinutes(-10);
         dtpBitis.Value = DateTime.Now.AddMinutes(10);
         DurumGostergesiniGuncelle();
@@ -51,6 +53,31 @@ public partial class MainForm : Form
             return;
         _oturum.Ekle(OlayTuru.KeyPress, KeyLogEntry.KarakterAdi(e.KeyChar), $"Karakter kodu=U+{(int)e.KeyChar:X4}");
     }
+
+    /// <summary>
+    /// Ok tuşları ve Tab normalde "iletişim kutusu tuşu" olarak Windows tarafından işlenir:
+    /// odak bir butondayken odağı başka kontrole taşırlar ve formun KeyDown olayına ulaşmazlar.
+    /// Kayıt açıkken her kontrolün PreviewKeyDown olayında bu tuşları "girdi tuşu" (IsInputKey)
+    /// olarak işaretleriz; böylece KeyDown / KeyUp her durumda oluşur ve listeye düşer.
+    /// Kayıt kapalıyken normal klavye ile gezinme davranışı korunur.
+    /// </summary>
+    private void GezinmeTuslariniYakala(Control ust)
+    {
+        foreach (Control kontrol in ust.Controls)
+        {
+            kontrol.PreviewKeyDown += Kontrol_PreviewKeyDown;
+            GezinmeTuslariniYakala(kontrol);
+        }
+    }
+
+    private void Kontrol_PreviewKeyDown(object? sender, PreviewKeyDownEventArgs e)
+    {
+        if (_oturum.KayitAcik && GezinmeTusuMu(e.KeyCode))
+            e.IsInputKey = true;
+    }
+
+    internal static bool GezinmeTusuMu(Keys tus) =>
+        tus is Keys.Tab or Keys.Up or Keys.Down or Keys.Left or Keys.Right;
 
     /// <summary>
     /// Güvenlik: Odaktaki kontrol bir parola alanıysa olay kaydedilmez.
