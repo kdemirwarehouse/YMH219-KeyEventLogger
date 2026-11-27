@@ -19,7 +19,7 @@ Hiçbir veri sunucuya gönderilmez. GitHub Actions ile GitHub Pages'e yayınlan�
 
 ## Ekran Görüntüleri
 
-| Kayıt açık — olaylar canlı listeleniyor | Kayıt durduruldu — zaman filtresi aktif |
+| Kayıt açık — tekrarlar (turuncu), ok/Tab/F1 ve KeyDown↔KeyPress eşleşmesi | Kayıt durduruldu — zaman filtresi aktif, kaydedilmemiş olay sayacı |
 |---|---|
 | ![Kayıt açık](docs/screenshots/01-kayit-acik.png) | ![Kayıt kapalı ve filtre](docs/screenshots/02-kayit-durduruldu-filtre.png) |
 
@@ -120,4 +120,6 @@ YMH219-KeyEventLogger/
 Ayrıntılı açıklama: [KOD-REHBERI.md](KOD-REHBERI.md)
 
 ## Bilinen Sınırlamalar / Geliştirme Notları
+
+- Masaüstü sürümü yalnızca Windows'ta çalışır (Windows Forms). Diğer platformlar için tarayıcı sürümü kullanılabilir.
 

@@ -37,6 +37,8 @@ public partial class MainForm : Form
         _oturum.KayitEklendi += Oturum_KayitEklendi;
 
         GezinmeTuslariniYakala(this);
+        lvKayitlar.Resize += (_, _) => AyrintiSutunuGenislet();
+        AyrintiSutunuGenislet();
 
         dtpBaslangic.Value = DateTime.Now.AddMinutes(-10);
         dtpBitis.Value = DateTime.Now.AddMinutes(10);
@@ -122,6 +124,13 @@ public partial class MainForm : Form
         if (degistirici.HasFlag(Keys.Shift)) parcalar.Add("Shift");
         if (degistirici.HasFlag(Keys.Alt)) parcalar.Add("Alt");
         return string.Join("+", parcalar);
+    }
+
+    /// <summary>Ayrıntı sütunu, listenin kalan genişliğini doldursun (uzun açıklamalar kesilmesin).</summary>
+    private void AyrintiSutunuGenislet()
+    {
+        int digerleri = colZaman.Width + colOlay.Width + colTus.Width;
+        colAyrinti.Width = Math.Max(230, lvKayitlar.ClientSize.Width - digerleri - 4);
     }
 
     // ------------------------------------------------------------ Oturum olayları
