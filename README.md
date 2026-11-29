@@ -118,8 +118,3 @@ YMH219-KeyEventLogger/
 ```
 
 Ayrıntılı açıklama: [KOD-REHBERI.md](KOD-REHBERI.md)
-
-## Bilinen Sınırlamalar / Geliştirme Notları
-
-- Masaüstü sürümü yalnızca Windows'ta çalışır (Windows Forms). Diğer platformlar için tarayıcı sürümü kullanılabilir.
-
